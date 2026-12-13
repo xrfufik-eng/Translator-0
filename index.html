@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Переводчик</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        #header {
+            padding: 15px 20px;
+            background: #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+        }
+        #header h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        #exit-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        #container {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex-grow: 1;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .lang-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #1e293b;
+            padding: 8px;
+            border-radius: 12px;
+        }
+        select {
+            flex: 1;
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+        #swap-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .box {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            border: 1px solid #334155;
+        }
+        textarea {
+            width: 100%;
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: #f8fafc;
+            font-size: 17px;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+        }
+        .box-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 8px;
+            border-top: 1px solid #334155;
+            margin-top: 8px;
+        }
+        .icon-btn {
+            background: #334155;
+            color: #e2e8f0;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .icon-btn:active {
+            background: #475569;
+        }
+        #translate-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+        #translate-btn:active {
+            background: #2563eb;
+        }
+        #status {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="header">
+        <h1>🌐 Переводчик</h1>
+        <button id="exit-btn" onclick="exitApp()">Выйти</button>
+    </div>
+
+    <div id="container">
+        <div class="lang-bar">
+            <select id="from-lang">
+                <option value="ru">Русский</option>
+                <option value="en" selected>Английский</option>
+                <option value="de">Немецкий</option>
+                <option value="fr">Французский</option>
+                <option value="es">Испанский</option>
+                <option value="it">Итальянский</option>
+                <option value="zh-CN">Китайский</option>
+                <option value="ja">Японский</option>
+                <option value="ko">Корейский</option>
+                <option value="tr">Турецкий</option>
+                <option value="ar">Арабский</option>
+                <option value="kk">Казахский</option>
+            </select>
+            <button id="swap-btn" onclick="swapLanguages()">⇄</button>
+            <select id="to-lang">
+                <option value="ru" selected>Русский</option>
+                <option value="en">Английский</option>
+                <option value="de">Немецкий</option>
+                <option value="fr">Французский</option>
+                <option value="es">Испанский</option>
+                <option value="it">Итальянский</option>
+                <option value="zh-CN">Китайский</option>
+                <option value="ja">Японский</option>
+                <option value="ko">Корейский</option>
+                <option value="tr">Турецкий</option>
+                <option value="ar">Арабский</option>
+                <option value="kk">Казахский</option>
+            </select>
+        </div>
+
+        <div class="box">
+            <textarea id="input-text" placeholder="Введите слово или текст..."></textarea>
+            <div class="box-footer">
+                <button class="icon-btn" onclick="speakText('input')">🔊 Озвучить</button>
+                <button class="icon-btn" onclick="clearText()">✕ Очистить</button>
+            </div>
+        </div>
+
+        <button id="translate-btn" onclick="translateText()">Перевести</button>
+
+        <div class="box">
+            <textarea id="output-text" placeholder="Перевод появится здесь..." readonly></textarea>
+            <div class="box-footer">
+                <button class="icon-btn" onclick="speakText('output')">🔊 Озвучить</button>
+                <span id="status"></span>
+                <button class="icon-btn" onclick="copyText()">📋 Копировать</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const fromLang = document.getElementById('from-lang');
+        const toLang = document.getElementById('to-lang');
+        const inputText = document.getElementById('input-text');
+        const outputText = document.getElementById('output-text');
+        const statusEl = document.getElementById('status');
+
+        function swapLanguages() {
+            const tempLang = fromLang.value;
+            fromLang.value = toLang.value;
+            toLang.value = tempLang;
+
+            const tempText = inputText.value;
+            inputText.value = outputText.value;
+            outputText.value = tempText;
+        }
+
+        async function translateText() {
+            const text = inputText.value.trim();
+            if (!text) return;
+
+            statusEl.innerText = 'Перевод...';
+            const langPair = `${fromLang.value}|${toLang.value}`;
+            const url = `https://translated.net{encodeURIComponent(text)}&langpair=${langPair}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.responseData && data.responseData.translatedText) {
+                    outputText.value = data.responseData.translatedText;
+                    statusEl.innerText = '';
+                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                } else {
+                    statusEl.innerText = 'Ошибка перевода';
+                }
+            } catch (error) {
+                statusEl.innerText = 'Нет соединения';
+            }
+        }
+
+        function speakText(type) {
+            const text = type === 'input' ? inputText.value : outputText.value;
+            const lang = type === 'input' ? fromLang.value : toLang.value;
+            if (!text) return;
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function copyText() {
+            if (!outputText.value) return;
+            navigator.clipboard.writeText(outputText.value);
+            statusEl.innerText = 'Скопировано!';
+            setTimeout(() => statusEl.innerText = '', 1500);
+        }
+
+        function clearText() {
+            inputText.value = '';
+            outputText.value = '';
+            statusEl.innerText = '';
+        }
+
+        function exitApp() {
+            if (tg.initDataUnsafe && Object.keys(tg.initDataUnsafe).length > 0) {
+                tg.close();
+            } else {
+                window.close();
+            }
+        }
+    </script>
+</body>
+</html>
